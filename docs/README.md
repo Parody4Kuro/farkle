@@ -2,6 +2,7 @@
 
 ## 使用与发布
 
+- [玛拉窗边桌实机验收](window-seat.md)
 - [项目首页与运行方法](../README.md)
 - [版本更新记录](../CHANGELOG.md)
 - [GitHub Releases：下载历史版本](https://github.com/Parody4Kuro/farkle/releases)

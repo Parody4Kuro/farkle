@@ -29,7 +29,7 @@ for(const platform of (process.argv[3] ? [process.argv[3]] : ['chrome','mac'])){
         await session.send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:false})
       }else await page.goto(process.env.WINDOW_URL ?? 'http://localhost:4173')
       const run=savedNight(adventureReducer(openedNight(57,'window-probe'),{type:'SIT'}))
-      for(let n=0;n<(i===2?11:1);n++){
+      for(let n=0;n<(i===2 && !process.env.COLD_ONLY ? 11 : 1);n++){
         if(!n) await page.addInitScript(({key,run,prefs,comfort})=>{
           localStorage.setItem(key,JSON.stringify(run))
           localStorage.setItem(prefs,JSON.stringify(comfort))

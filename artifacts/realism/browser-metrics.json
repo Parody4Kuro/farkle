@@ -1,24 +1,24 @@
 {
   "browser": "chrome",
   "viewport": "1920x1080",
-  "rollMs": 3222,
+  "rollMs": 3276,
   "fullRollFrames": {
-    "samples": 173,
+    "samples": 172,
     "medianMs": 16.699999999999818,
-    "p95Ms": 16.700000000000728,
-    "maxMs": 16.800000000000182,
+    "p95Ms": 16.800000000000182,
+    "maxMs": 33.29999999999973,
     "over33Ms": 0,
     "over100Ms": 0
   },
   "render": {
     "engine": "three.js r185",
-    "frameP50": "16.60",
-    "frameP95": "17.50",
-    "triangles": "334856",
-    "drawCalls": "192",
+    "frameP50": "16.70",
+    "frameP95": "17.20",
+    "triangles": "445384",
+    "drawCalls": "290",
     "renderDpr": "1"
   },
-  "jsHeapBytes": 71008866,
+  "jsHeapBytes": 72709451,
   "errors": [],
-  "capturedAt": "2026-09-28T17:39:43.186Z"
+  "capturedAt": "2026-12-30T15:56:04.127Z"
 }

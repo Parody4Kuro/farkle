@@ -1,2 +1,2 @@
-9550ebfe003ff06a1368f5a9017c715e3fc899573a806bfe0ed1662cf588b0e9  Tavern-Bones-mac-arm64.zip
-77c59a337bcebb18ac0b0d58b433a6ce0f0e2ff4274636a289ae43ce26c7438a  manifest.json
+8be74097bc77f81d6d75b2e4f271cf99674a928f904c14613ba47a7bd8c99fed  Tavern-Bones-mac-arm64.zip
+4bf4e7ead6f0446bb0a729a56937acae75acdf0e87a32e910c7ae2c76eb4e210  manifest.json

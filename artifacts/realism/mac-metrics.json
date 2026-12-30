@@ -8,29 +8,29 @@
     "dpr": 1
   },
   "fullRollFrames": {
-    "samples": 165,
+    "samples": 163,
     "medianMs": 16.699999999999818,
-    "p95Ms": 16.799999999999955,
-    "maxMs": 166.60000000000002,
+    "p95Ms": 17.40000000000009,
+    "maxMs": 250.5,
     "over33Ms": 1,
     "over100Ms": 1
   },
   "frames": {
     "engine": "three.js r185",
     "frameP50": "16.70",
-    "frameP95": "17.00",
-    "triangles": "334856",
-    "drawCalls": "192",
+    "frameP95": "17.30",
+    "triangles": "445384",
+    "drawCalls": "290",
     "renderDpr": "1"
   },
   "resources": {
-    "intervalSeconds": 4.222,
-    "cpuSeconds": 3.1684449999999997,
-    "averageCpuPercent": 75.04606821411653,
-    "summedWorkingSetKiB": 1187664
+    "intervalSeconds": 4.772,
+    "cpuSeconds": 4.137441000000001,
+    "averageCpuPercent": 86.7024518021794,
+    "summedWorkingSetKiB": 962192
   },
   "system": {
-    "at": 1790617193745,
+    "at": 1798646063875,
     "platform": "darwin",
     "arch": "arm64",
     "electron": "44.3.0",
@@ -52,73 +52,73 @@
     },
     "processes": [
       {
-        "pid": 81153,
+        "pid": 75989,
         "type": "Browser",
         "cpu": {
-          "cumulativeCPUUsage": 1.502549,
-          "percentCPUUsage": 2.5365307336555456,
-          "idleWakeupsPerSecond": 5
+          "cumulativeCPUUsage": 1.900375,
+          "percentCPUUsage": 2.7899645850061505,
+          "idleWakeupsPerSecond": 4
         },
         "memory": {
-          "workingSetSize": 247024,
-          "peakWorkingSetSize": 300288
+          "workingSetSize": 193200,
+          "peakWorkingSetSize": 241728
         }
       },
       {
-        "pid": 81162,
+        "pid": 75992,
         "type": "GPU",
         "cpu": {
-          "cumulativeCPUUsage": 0.942248,
-          "percentCPUUsage": 1.4701873673017238,
-          "idleWakeupsPerSecond": 105
+          "cumulativeCPUUsage": 1.407126,
+          "percentCPUUsage": 1.9559309600410804,
+          "idleWakeupsPerSecond": 97
         },
         "memory": {
-          "workingSetSize": 250432,
-          "peakWorkingSetSize": 282848
+          "workingSetSize": 250384,
+          "peakWorkingSetSize": 283136
         }
       },
       {
-        "pid": 81163,
+        "pid": 75993,
         "type": "Utility",
         "cpu": {
-          "cumulativeCPUUsage": 0.062936,
-          "percentCPUUsage": 0.0024014493954931377,
+          "cumulativeCPUUsage": 0.097143,
+          "percentCPUUsage": 0.00414994288588705,
           "idleWakeupsPerSecond": 0
         },
         "memory": {
-          "workingSetSize": 49920,
-          "peakWorkingSetSize": 49920
+          "workingSetSize": 42960,
+          "peakWorkingSetSize": 49472
         }
       },
       {
-        "pid": 81165,
+        "pid": 75994,
         "type": "Tab",
         "cpu": {
-          "cumulativeCPUUsage": 2.375574,
-          "percentCPUUsage": 3.4459719172052763,
-          "idleWakeupsPerSecond": 44
+          "cumulativeCPUUsage": 3.122115,
+          "percentCPUUsage": 3.8408322846706335,
+          "idleWakeupsPerSecond": 45
         },
         "memory": {
-          "workingSetSize": 592752,
-          "peakWorkingSetSize": 615424
+          "workingSetSize": 434496,
+          "peakWorkingSetSize": 588672
         }
       },
       {
-        "pid": 81173,
+        "pid": 75998,
         "type": "Utility",
         "cpu": {
-          "cumulativeCPUUsage": 0.087239,
-          "percentCPUUsage": 0.04870646974720996,
+          "cumulativeCPUUsage": 0.137246,
+          "percentCPUUsage": 0.08091119198131606,
           "idleWakeupsPerSecond": 15
         },
         "memory": {
-          "workingSetSize": 47536,
-          "peakWorkingSetSize": 47536
+          "workingSetSize": 41152,
+          "peakWorkingSetSize": 46880
         }
       }
     ]
   },
   "errors": [],
   "remote": [],
-  "at": "2026-09-28T17:39:53.747Z"
+  "at": "2026-12-30T15:54:23.881Z"
 }

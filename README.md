@@ -8,7 +8,8 @@
 - [更新记录](CHANGELOG.md) · [文档目录](docs/README.md) · [Mac 安装与升级说明](artifacts/macos/README.md)
 - `src/` 保存游戏源码，`desktop/` 保存桌面壳，`dist/` 保存最新网页构建，`artifacts/macos/` 保存最新 Mac 归档与校验文件。历史发布包通过 GitHub Releases 保留。
 
-- **[下载写实场景与完整动画的当前 Mac 构建](https://media.githubusercontent.com/media/Parody4Kuro/farkle/codex/mac-desktop-adventure/artifacts/macos/Tavern-Bones-mac-arm64.zip)** · [构建清单](artifacts/macos/manifest.json)。当前构建尚未发布新 Release；上方 Release 入口保留历史正式版。
+- **[下载玛拉窗边桌样板的当前 Mac 构建](https://media.githubusercontent.com/media/Parody4Kuro/farkle/codex/mac-desktop-adventure/artifacts/macos/Tavern-Bones-mac-arm64.zip)** · [构建清单](artifacts/macos/manifest.json)。当前构建尚未发布新 Release；上方 Release 入口保留历史正式版。
+- [窗边桌实机验收](docs/window-seat.md) · [本地交互对照](artifacts/window/review.html) · [玛拉近景](artifacts/realism/mara-portrait.png)
 - [整备、键盘与好友直连说明](docs/friends-and-controls.md) · [写实动画验收记录](docs/realism/validation.md) · [模型源文件与授权](artifacts/art-source/README.md) · [实际游戏录像](artifacts/realism/first-table.webm)
 
 ## 酒馆之夜

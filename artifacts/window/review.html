@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>窗边桌 · 实机对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1380px;background:#131514;color:#eddebf;font:16px/1.6 system-ui}
+h1,h2{font-family:serif;font-weight:500;letter-spacing:.05em;margin:.2em 0}small{letter-spacing:.22em;color:#c69b5a}nav,footer{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+button{border:1px solid #8c754c;color:inherit;background:none;font:inherit;padding:.35em 1em;cursor:pointer}
+button[aria-pressed=true]{background:#d8b77c;color:#251d12}figure{position:relative;margin:1em 0;line-height:0}
+img,video{width:100%;height:auto}#new{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+i{position:absolute;left:var(--x);height:100%;top:0;border-left:2px solid #ffe3ad}
+input{min-width:4em;flex:1;accent-color:#e5bc77}p{color:#c0b8a5}.movies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:1em}video{background:#0d0f0f}
+</style>
+<small>TAVERN BONES　 /　 I　 窗边桌</small>
+<h1>玛拉与她的第一枚铜币</h1>
+<p>拖动滑杆比较同一存档的两次实机录制。构图、骰子落点和抓帧时机可能不同。</p>
+<nav aria-label="镜头"></nav>
+<figure style="--x:36%"><img id="old" alt="原版实机截图"><img id="new" alt="新版实机截图"><i></i></figure>
+<footer>原版<input type="range" min="0" max="100" value="36" aria-label="原版显示百分比">窗边桌样板</footer>
+<p id="note" aria-live="polite"></p>
+<section class="movies">
+<div><h2>正常演出</h2><video controls muted preload="metadata" src="../realism/first-table.webm"></video></div>
+<div><h2>快速演出</h2><video controls muted preload="metadata" src="fast.webm"></video></div>
+</section>
+<p>录制文件仅含画面。雨声和碰撞声可在游戏内体验。</p>
+<script>
+const shots=[
+ ['对视','mara-1080','左侧窗光勾出深色发丝，右侧暖光照亮面颊。检查发带、眼神、披肩和铜币吊坠。'],
+ ['握杯','cup-contact','检查手指贴合、杯口方向与袖口轮廓。'],
+ ['选骰','table-1920','观察左右光源在木纹和手背上的延续，检查目标分、点数与点选标记的对比度。'],
+ ['入盘','collect-contact','观察骰子离开投掷区的路径和手部动作。'],
+ ['落袋','bank-credit','检查账簿、封蜡和入账数字。']
+]
+const q=s=>document.querySelector(s)
+for(const [name,file,note] of shots){
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>{
+   for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button))
+   q('#old').src='before/'+file+'.png'
+   q('#new').src='../realism/'+file+'.png'
+   q('#note').textContent=note
+ }
+ q('nav').append(button)
+}
+q('button').click()
+q('input').oninput=e=>q('figure').style.setProperty('--x',e.target.value+'%')
+</script></html>
