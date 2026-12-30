@@ -121,3 +121,22 @@ describe('WebGameAudio', () => {
     } finally { vi.useRealTimers() }
   })
 })
+
+it('places bone impacts in stereo and rate limits clustered collisions', async () => {
+  const context = createFakeContext()
+  const pan = { value: 0 }
+  context.createStereoPanner = () => ({ pan, connect: vi.fn() }) as unknown as StereoPannerNode
+  const filters = vi.spyOn(context, 'createBiquadFilter')
+  const audio = new WebGameAudio({enabled:true, volume:.6}, () => context)
+  expect(audio.playImpact(1, -1, true)).toBe(false)
+  await audio.unlock()
+  expect(audio.playImpact(.8, -2, true)).toBe(true)
+  expect(pan.value).toBe(-.7)
+  expect(filters.mock.results[0].value.frequency.value).toBe(3100)
+  expect(audio.playImpact(1, 1)).toBe(false)
+  Object.defineProperty(context, 'currentTime', { value:.1 })
+  expect(audio.playImpact(1, .5)).toBe(true)
+  expect(pan.value).toBe(.35)
+  expect(filters.mock.results[1].value.frequency.value).toBe(800)
+  await audio.dispose()
+})

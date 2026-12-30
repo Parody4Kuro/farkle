@@ -14,7 +14,7 @@ function Candle({ art, position, height = .115 }: { art: TavernArt; position: [n
     <pointLight position={[0, height + .034, 0]} intensity={.045} distance={.65} decay={2} color="#ffbc72" />
   </group>
 }
-export function TavernProps({ art }: { art: TavernArt }) {
+export function TavernProps({ art, windowSeat }: { art: TavernArt; windowSeat: boolean }) {
   return <group>
     <Block size={[1.42, .055, .95]} position={[0, -.041, 0]} material={art.colors.woodDark} />
     {Array.from({ length: 8 }, (_, i) => <Block key={i} size={[.1745, .028, .94]} position={[(i - 3.5) * .176, -.014, 0]} material={art.colors.wood} />)}
@@ -25,6 +25,22 @@ export function TavernProps({ art }: { art: TavernArt }) {
       <Block size={[.35, .005, .056]} position={[0, .0005, side * TABLE.trayZ]} material={art.colors.leather} />
       {[-1, 1].map((edge) => <Block key={edge} size={[.36, .008, .004]} position={[0, .004, side * TABLE.trayZ + edge * .031]} material={art.colors.copper} />)}
     </group>)}
+    {windowSeat && <>
+      {[-1,1].map(side=><group key={side}>
+        <Block position={[side*.25,.021,0]} size={[.002,.002,.31]} material={art.colors.copper}/>
+        <Block position={[0,.0002,side*.222]} size={[.39,.0003,.085]} material={art.colors.green}/>
+        {[-1,1].map(edge=><group key={edge} position={[edge*.244,.021,side*.15]}>
+          <Block material={art.colors.copper} size={[.019,.002,.018]} />
+          <mesh material={art.colors.woodDark}><cylinderGeometry args={[.002,.002,.004,10]}/></mesh>
+        </group>)}
+      </group>)}
+      <group position={[.33,.029,.15]} rotation={[0,-.25,0]}>
+        <Block material={art.colors.wine} position={[-.026,0,0]} size={[.001,.0004,.138]} />
+        <mesh material={art.colors.wine} position={[.027,.002,.052]}><cylinderGeometry args={[.012,.013,.004,12]}/></mesh>
+        <mesh material={art.colors.copper} position={[.027,.004,.052]} rotation={[-Math.PI/2,0,0]}><torusGeometry args={[.008,.0008,6,20]}/></mesh>
+        {[0,1,2,3,4].map(i=><Block key={i} position={[.036,.0003,-.055+i*.018]} size={[.013,.0004,.001]} material={art.colors.woodDark}/>)}
+      </group>
+    </>}
     <Candle art={art} position={[.35, .008, -.21]} />
     <Candle art={art} position={[.405, .008, -.16]} height={.065} />
     <group position={[-.37, .06, -.12]}>

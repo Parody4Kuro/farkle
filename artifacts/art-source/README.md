@@ -26,3 +26,31 @@ The GLB models, editable `.blend` sources, WebM recordings and Mac ZIP are track
 5. Run `npm run generate:trajectories`, then the normal tests/lint/build. Model alpha modes are normalized after export so opaque skin and transparent cornea/hair sort correctly. Blender backup files and downloaded authoring tools are regenerable caches, not deliverables.
 
 The MakeHuman base/skin/eyes/hair are CC0. Tavern Bones character identities, costumes, headwear, insignia, scene, pip carvings and motion curves are project-authored modifications. No external audio was used; all cues remain procedural Web Audio.
+
+## Mara at the window
+
+The first table uses a new portrait pass over the original MPFB model. The editable
+`mara.blend` contains the skinned garment, coin and fillet, skin detail, hair, blink and
+the original motion tracks. The exported GLB embeds all maps. The procedural model
+pass uses Blender's Python module 4.5.4 for macOS arm64 (wheel SHA-256
+`3e9dfbc05bef463591a4866e4abc25bcb34301912b67f4887a8dfc27ea871d17`) with NumPy 1.26.4.
+To reproduce from the original model in a clean checkout with LFS installed, run
+
+```sh
+base=$(mktemp -d)
+git show 1666092:artifacts/art-source/mara.blend | git lfs smudge > "$base/mara.blend"
+git show 1666092:public/art/characters/mara.glb | git lfs smudge > "$base/mara.glb"
+MARA_BASE="$base/mara.blend" MARA_GLB="$base/mara.glb" python3.11 scripts/window-portrait.py
+```
+
+This step recovers the original diffuse images from the matching GLB, including
+maps which were external references in the old Blender project. Do not reapply
+the sculpt to an already modified mesh. The first-person hands remain separate.
+
+`window.png` is an original generated environment plate (OpenAI ImageGen). Its
+composition is a frontal rainy leaded window at left, dark oak framing and plaster
+in the centre and a sandstone hearth at right, without people or furniture in the
+foreground. The runtime version is produced with
+`sips -s format jpeg -s formatOptions 92 artifacts/art-source/window.png --out public/art/materials/window.jpg`.
+The camera, near posts, character, tabletop, candles, dice, lighting and effects
+render in Three.js. The distant fire and rain on the glass are static.

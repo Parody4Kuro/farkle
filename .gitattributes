@@ -9,3 +9,4 @@ dist/art/characters/*.glb filter=lfs diff=lfs merge=lfs -text
 artifacts/realism/*.webm filter=lfs diff=lfs merge=lfs -text
 # Preserve the original upstream provenance records byte for byte.
 artifacts/art-source/licenses/** -whitespace
+artifacts/window/**/*.webm filter=lfs diff=lfs merge=lfs -text

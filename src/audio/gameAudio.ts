@@ -36,8 +36,8 @@ function defaultContextFactory(): AudioContext {
 export interface GameAudio {
   unlock(): Promise<boolean>
   play(cue: SoundCue): boolean
-  playImpact?(strength: number): boolean
-  setAmbience?(environment: number, music: number, tension: number): void
+  playImpact?(strength: number, pan?: number, bone?: boolean): boolean
+  setAmbience?(environment: number, music: number, tension: number, rain?: boolean): void
   setPaused?(paused: boolean): void
   setEnabled(enabled: boolean): void
   setVolume(volume: number): void
@@ -50,7 +50,7 @@ export class WebGameAudio implements GameAudio {
   private context?: AudioContext
   private master?: GainNode
   private lastImpact = -1
-  private ambience = { environment: 0, music: 0, tension: 0 }
+  private ambience = { environment: 0, music: 0, tension: 0, rain: false }
   private ambienceTimer?: ReturnType<typeof setInterval>
   private beat = 0
   private paused = false
@@ -112,7 +112,7 @@ export class WebGameAudio implements GameAudio {
     }
   }
 
-  playImpact(strength: number): boolean {
+  playImpact(strength: number, pan = 0, bone = false): boolean {
     // Collisions never create/unlock an AudioContext without a user gesture.
     if (this.paused || !this.preferences.enabled || this.context?.state !== 'running') return false
     const now = this.context.currentTime
@@ -120,8 +120,9 @@ export class WebGameAudio implements GameAudio {
     this.lastImpact = now
     const level = Math.min(1, Math.max(0, Number.isFinite(strength) ? strength : 0))
     try {
-      this.noise(now + 0.005, 0.045, 0.08 * level, 800)
-      this.tone(now + 0.005, 160, 0.06, 0.07 * level, 'triangle', 80)
+      if (!level) return false
+      this.noise(now + 0.005, bone ? .028 : .045, .08 * level, bone ? 3100 : 800, pan)
+      this.tone(now + 0.005, bone ? 940 : 160, bone ? .032 : .06, .07 * level, 'triangle', bone ? 430 : 80, pan)
       return true
     } catch { return false }
   }
@@ -153,8 +154,8 @@ export class WebGameAudio implements GameAudio {
     return Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0.6
   }
 
-  setAmbience(environment: number, music: number, tension: number): void {
-    this.ambience = { environment: this.clampVolume(environment), music: this.clampVolume(music), tension: Math.max(0, Math.min(4, tension)) }
+  setAmbience(environment: number, music: number, tension: number, rain = false): void {
+    this.ambience = { rain, environment: this.clampVolume(environment), music: this.clampVolume(music), tension: Math.max(0, Math.min(4, tension)) }
     if (this.context?.state === 'running' && this.preferences.enabled) this.startAmbience()
     if (!environment && !music) this.stopAmbience()
   }
@@ -172,6 +173,12 @@ export class WebGameAudio implements GameAudio {
         const start = this.context.currentTime + 0.015
         const { environment, music, tension } = this.ambience
         if (environment && this.beat % 3 === 0) {
+          if (this.ambience.rain) {
+            this.noise(start, 3.2, environment * .09, 1550, -.7)
+            for (let i = 0; i < 5; i++) {
+              this.noise(start + i * .5 + Math.random() * .4, .075, environment * .056, 2800 + Math.random() * 1800, -.8)
+            }
+          }
           this.noise(start, 2.9, environment * 0.16, 260) // hearth
           this.noise(start + 0.4, 0.15, environment * 0.07, 2200) // cloth / ember
         }
@@ -216,6 +223,7 @@ export class WebGameAudio implements GameAudio {
     level: number,
     type: OscillatorType = 'sine',
     endFrequency?: number,
+    pan = 0,
   ): void {
     if (!this.context || !this.master) return
     const oscillator = this.context.createOscillator()
@@ -227,13 +235,23 @@ export class WebGameAudio implements GameAudio {
     gain.gain.exponentialRampToValueAtTime(level, start + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
     oscillator.connect(gain)
-    gain.connect(this.master)
+    this.route(gain, pan)
     this.track(oscillator)
     oscillator.start(start)
     oscillator.stop(start + duration + 0.02)
   }
 
-  private noise(start: number, duration: number, level: number, frequency: number): void {
+  private route(gain: GainNode, pan: number) {
+    if (!this.master) return
+    if (pan && this.context?.createStereoPanner) {
+      const stereo = this.context.createStereoPanner()
+      stereo.pan.value = Math.min(1, Math.max(-1, pan)) * .7
+      gain.connect(stereo)
+      stereo.connect(this.master)
+    } else gain.connect(this.master)
+  }
+
+  private noise(start: number, duration: number, level: number, frequency: number, pan = 0): void {
     if (!this.context || !this.master) return
     const frameCount = Math.max(1, Math.floor(this.context.sampleRate * duration))
     const buffer = this.context.createBuffer(1, frameCount, this.context.sampleRate)
@@ -253,7 +271,7 @@ export class WebGameAudio implements GameAudio {
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
     source.connect(filter)
     filter.connect(gain)
-    gain.connect(this.master)
+    this.route(gain, pan)
     this.track(source)
     source.start(start)
   }
@@ -282,6 +300,7 @@ export class WebGameAudio implements GameAudio {
         for (const [i, frequency] of [660, 880, 1320].entries()) this.tone(start + i * .075, frequency, .22, .055, 'sine')
         break
       case 'lock':
+        this.noise(start + .06, .07, .06, 490, .18)
         this.noise(start, 0.09, 0.11, 1100)
         this.tone(start, 240, 0.1, 0.08, 'triangle', 150)
         break

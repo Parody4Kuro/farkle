@@ -9,6 +9,7 @@ import { composeRotation, faceOffset } from './physics/faces'
 import { PhysicsClient } from './physics/PhysicsClient'
 import type { Pose, Quat } from './physics/types'
 import { createArt, type TavernArt } from './materials'
+import { WindowRoom } from './WindowRoom'
 import { TavernProps } from './TavernProps'
 import { ThrowCup } from './ThrowCup'
 import { rollElapsed } from './cupMotion'
@@ -129,6 +130,7 @@ function SceneWorld({ entries, motion, hits, presentation, action, reduced, onUn
   onUnavailable: () => void; opponent?: SceneProps['opponent']; view?: SceneProps['view']; state: SceneProps['state']; appearance?: SceneProps['appearance']
 }) {
   const { camera, scene, size, gl, invalidate, setFrameloop } = useThree()
+  const windowSeat = opponent?.id === 'mara'
   const [art] = useState(createArt), [visible, setVisible] = useState(!isGameHidden())
   const playback = presentation.playback, prefs = presentation.actions.preferences
   const { paused } = useSyncExternalStore(playback.subscribe, playback.getSnapshot, playback.getSnapshot)
@@ -172,7 +174,13 @@ function SceneWorld({ entries, motion, hits, presentation, action, reduced, onUn
       }
     } else if (request || action) shot = 'table'
     const preset = cameraPreset(shot, size.width / Math.max(1, size.height), request?.player ?? action?.player ?? 'human')
-    objects.eye.fromArray(preset.position); objects.aim.fromArray(preset.target)
+    const portrait = windowSeat && shot === 'opponent'
+    if (portrait) {
+      objects.eye.set(.045, .455, .68)
+      objects.aim.set(0, .405, -.57)
+    } else {
+      objects.eye.fromArray(preset.position); objects.aim.fromArray(preset.target)
+    }
     if (request && shot === 'table' && prefs.cinematic && !prefs.fast && !reduced && elapsed > 1.6 && elapsed < 2.7) {
       // A small follow-through tracks the landing group, then fades completely
       // before selection; the resting camera remains the shared validated one.
@@ -189,7 +197,7 @@ function SceneWorld({ entries, motion, hits, presentation, action, reduced, onUn
     const ease = !cameraInitialized.current || reduced || stableSelection ? 1 : 1 - Math.exp(-Math.min(delta, .05) * 9)
     camera.position.lerp(objects.eye, ease); objects.currentAim.lerp(objects.aim, ease); camera.lookAt(objects.currentAim)
     const perspective = camera as PerspectiveCamera
-    perspective.aspect = size.width / Math.max(1, size.height); perspective.fov += (preset.fov - perspective.fov) * ease; perspective.updateProjectionMatrix()
+    perspective.aspect = size.width / Math.max(1, size.height); perspective.fov += ((portrait ? 32 : preset.fov) - perspective.fov) * ease; perspective.updateProjectionMatrix()
     // DOM hit targets project later in this frame, before WebGLRenderer updates
     // camera matrices. A final camera snap must not leave stale click locations.
     camera.updateMatrixWorld(true)
@@ -213,20 +221,24 @@ function SceneWorld({ entries, motion, hits, presentation, action, reduced, onUn
     }
     const current = presentation.getSnapshot()
     while (plan.impact < trajectory.impacts.length && trajectory.impacts[plan.impact].time <= elapsed) {
-      if (!reduced && current?.id === plan.id) current.onImpact(trajectory.impacts[plan.impact].strength)
+      const hit = trajectory.impacts[plan.impact]
+      if (!reduced && current?.id === plan.id) current.onImpact(hit.strength, hit.pan, hit.bone)
       plan.impact++
     }
     if (elapsed >= duration) { motion.plan = undefined; queueMicrotask(() => presentation.finish(plan.id)) }
   }, -2)
   return <>
     <color attach="background" args={['#221b14']} /><fog attach="fog" args={['#221b14', 2, 6]} />
-    <ambientLight intensity={.42} color="#b4bdc7" />
-    <hemisphereLight intensity={.45} color="#d6deeb" groundColor="#594333" />
-    <directionalLight position={[-.6, 1.4, .7]} color="#ffe6c0" intensity={2.5} castShadow shadow-mapSize={prefs.quality === 'low' ? [1024, 1024] : [2048, 2048]} shadow-camera-left={-.85} shadow-camera-right={.85} shadow-camera-top={1} shadow-camera-bottom={-.7} shadow-camera-near={.1} shadow-camera-far={4} shadow-normalBias={.0005} shadow-bias={-.00007} />
-    <directionalLight position={[.8, .8, -1]} color="#becfe3" intensity={1.1} />
-    <FrameQuality presentation={presentation} /><TavernProps art={art} /><TavernRoom moon={appearance === 'moon'} />
+    <ambientLight intensity={windowSeat ? .18 : .42} color="#b4bdc7" />
+    <hemisphereLight intensity={windowSeat ? .26 : .45} color="#d6deeb" groundColor="#594333" />
+    <directionalLight position={windowSeat ? [.85, 1, .6] : [-.6, 1.4, .7]} color={windowSeat ? '#ffcf9d' : '#ffe6c0'} intensity={windowSeat ? 1.52 : 2.5} castShadow shadow-mapSize={prefs.quality === 'low' ? [1024, 1024] : [2048, 2048]} shadow-camera-left={-.85} shadow-camera-right={.85} shadow-camera-top={1} shadow-camera-bottom={-.7} shadow-camera-near={.1} shadow-camera-far={4} shadow-normalBias={.0005} shadow-bias={-.00007} />
+    <directionalLight position={windowSeat ? [-1,.68,-.95] : [.8, .8, -1]} color={windowSeat ? '#89bdff' : '#becfe3'} intensity={windowSeat ? 1.75 : 1.1} />
+    <FrameQuality presentation={presentation} /><TavernProps art={art} windowSeat={windowSeat} />
+    {windowSeat ? <Suspense fallback={<TavernRoom moon />}>
+      <WindowRoom art={art} moon={appearance === 'moon'} low={prefs.quality === 'low'} presentation={presentation} />
+    </Suspense> : <TavernRoom moon={appearance === 'moon'} />}
     <Suspense fallback={null}>
-      <RiggedPerson asset={opponent?.id ?? 'player-hands'} player="ai" presentation={presentation} motion={motion} reduced={reduced} handsOnly={!opponent} />
+      <RiggedPerson watching={view === 'opponent'} asset={opponent?.id ?? 'player-hands'} player="ai" presentation={presentation} motion={motion} reduced={reduced} handsOnly={!opponent} />
       <RiggedPerson asset="player-hands" player="human" presentation={presentation} motion={motion} reduced={reduced} handsOnly />
     </Suspense>
     <ThrowCup art={art} presentation={presentation} reduced={reduced} />
@@ -280,7 +292,7 @@ export default function TavernScene({ state: actual, presentation, selectionVali
       if (interactive) return <button key={die.id} data-die-id={die.id} type="button" className={className} aria-label={label} aria-pressed={die.selected} ref={(el) => { if (el) hits.set(die.id, el); else hits.delete(die.id) }} onClick={() => onToggleDie(die.id)}><span aria-hidden="true">{index + 1}{die.selected ? ' ✓' : ''}</span></button>
       return <span key={die.id} className={className + ' noninteractive'} role="img" aria-label={request && !isLocked ? '骰子正在滚动' : label} ref={(el) => { if (el) hits.set(die.id, el); else hits.delete(die.id) }} />
     })}</div>
-    <div className="scene-tray-label"><span>计分托盘</span><span>{state.lockedDice.length ? `${state.lockedDice.length} 颗已锁定` : '留住好运，再掷一把'}</span></div>
+    {view !== 'opponent' && <div className="scene-tray-label"><span>计分托盘</span><span>{state.lockedDice.length ? `${state.lockedDice.length} 颗已锁定` : '留住好运，再掷一把'}</span></div>}
     {state.lockedDice.length > 7 && <details className="tray-history"><summary>另有 {state.lockedDice.length - 7} 颗 · 查看记录</summary><p>{state.lockedDice.map((die) => die.value === JOKER ? '骷髅' : die.value).join(' · ')}</p></details>}
   </div>
 }

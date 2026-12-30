@@ -36,8 +36,8 @@ function handBasis(root: Group, suffix: string) {
   const correction = worldBasis.invert().multiply(hand.getWorldQuaternion(new Quaternion()))
   return { hand, correction, chain: ['lowerarm_', 'upperarm_'].map((name) => root.getObjectByName(name + suffix) as Bone) }
 }
-export function RiggedPerson({ asset, player, presentation, motion, reduced }: {
-  asset: string; player: PlayerId; presentation: RollPresentation; motion: Motion; reduced: boolean; handsOnly?: boolean
+export function RiggedPerson({ asset, player, presentation, motion, reduced, watching }: {
+  asset: string; player: PlayerId; presentation: RollPresentation; motion: Motion; reduced: boolean; handsOnly?: boolean; watching?: boolean
 }) {
   const gltf = useLoader(GLTFLoader, `${import.meta.env.BASE_URL}art/characters/${asset}.glb`)
   const rig = useMemo(() => {
@@ -45,7 +45,7 @@ export function RiggedPerson({ asset, player, presentation, motion, reduced }: {
     root.traverse((obj) => { if (obj instanceof Mesh) { obj.castShadow = true; obj.receiveShadow = true; obj.frustumCulled = false } })
     root.updateMatrixWorld(true)
     const headHeight = root.getObjectByName('head')!.getWorldPosition(new Vector3()).y
-    return { root, seatedHeight: .47 - headHeight, mixer: new AnimationMixer(root), hands: ['l', 'r'].map((s) => handBasis(root, s)) }
+    return { root, head: root.getObjectByName('head')!, glance: -1, seatedHeight: .47 - headHeight, mixer: new AnimationMixer(root), hands: ['l', 'r'].map((s) => handBasis(root, s)) }
   }, [gltf])
   useEffect(() => () => { rig.mixer.stopAllAction(); rig.mixer.uncacheRoot(rig.root) }, [rig])
   useFrame(({ invalidate }) => {
@@ -63,6 +63,17 @@ export function RiggedPerson({ asset, player, presentation, motion, reduced }: {
       rig.mixer.clipAction(clip).play()
       const clipProgress = action?.kind === 'victory' && progress >= .55 ? (progress - .55) / .45 : p
       rig.mixer.setTime(reduced ? 0 : action ? clipProgress * clip.duration * .98 : elapsed >= 0 ? Math.min(elapsed / 3, .98) * clip.duration : .2)
+    }
+    // A short look up, driven by the same pausable clock as the cup.
+    const glance = asset === 'mara' && watching && !request && !action && !reduced
+    if (!glance) rig.glance = -1
+    else if (rig.glance < 0) rig.glance = presentation.playback.now()
+    const seconds = glance ? (presentation.playback.now() - rig.glance) / 1000 : 0
+    const blink = Math.max(0, 1 - Math.abs(seconds - .85) / .105)
+    if (glance && seconds < 2) {
+      rig.head.rotateX(.085 * (1 - smooth(seconds / .55)))
+      rig.head.rotateZ(.056 * Math.sin(Math.PI * seconds / 2))
+      invalidate()
     }
     rig.root.updateMatrixWorld(true)
     for (const [i, hand] of rig.hands.entries()) {
@@ -121,7 +132,7 @@ export function RiggedPerson({ asset, player, presentation, motion, reduced }: {
       if (!(obj instanceof Mesh) || !obj.morphTargetDictionary || !obj.morphTargetInfluences) return
       const expression = action?.kind === 'bust' ? action.player === player ? 'disappointed' : 'pleased' : action?.kind === 'victory' ? action.after.winner === player ? 'pleased' : 'disappointed' : 'thoughtful'
       const strength = action?.kind === 'victory' ? smooth((progress - .55) / .2) * (1 - smooth((progress - .92) / .08)) : Math.sin(p * Math.PI)
-      for (const [key, index] of Object.entries(obj.morphTargetDictionary)) obj.morphTargetInfluences[index] = key === expression ? (action ? strength * .8 : .15) : 0
+      for (const [key, index] of Object.entries(obj.morphTargetDictionary)) obj.morphTargetInfluences[index] = key === 'blink' ? blink : key === expression ? (action ? strength * .8 : .15) : 0
     })
     if (request || action) invalidate()
   }, -1)

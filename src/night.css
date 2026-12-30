@@ -226,3 +226,13 @@
 .pause-panel h2 { font: 29px var(--font-display); margin: 16px 0; color: #f0ddb5; }
 .pause-panel p { line-height: 1.8; color: #c3b99f; font-size: 14px; }
 .pause-panel .night-primary { display: block; width: 100%; margin: 25px 0 12px; }
+
+/* Keep the target legible over a moving hand in the window light. */
+.night-shell[data-seat="mara"] .night-target {
+  color: #fae4b7;
+  background: linear-gradient(180deg, #17130ef7, #20160ddb);
+  border-block: 1px solid #a48553a8;
+  box-shadow: 0 4px 14px #0e090666;
+  text-shadow: 0 1px 3px #100b06;
+}
+.night-shell[data-seat="mara"] .night-target span { color: #e5cea6; }

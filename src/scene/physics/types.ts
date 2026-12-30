@@ -4,7 +4,7 @@ export interface Pose { position: Vec3; rotation: Quat }
 export interface Trajectory {
   step: number
   frames: Pose[][]
-  impacts: { time: number; strength: number }[]
+  impacts: { time: number; strength: number; pan?: number; bone?: boolean }[]
   releases?: number[]
 }
 export interface PhysicsRequest { id: number; count: number; seed: number; player?: 'human' | 'ai'; origin?: Vec3 }

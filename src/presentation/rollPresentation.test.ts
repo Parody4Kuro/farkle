@@ -38,6 +38,19 @@ describe('renderer rendezvous', () => {
     expect(presentation.getSnapshot()).toBeNull()
   })
 
+  it('keeps a restored roll active when the renderer joins during the fallback delay', async () => {
+    vi.useFakeTimers()
+    const presentation = new RollPresentation()
+    const pending = presentation.present(request(3), new AbortController().signal)
+    await vi.advanceTimersByTimeAsync(400)
+    presentation.setReady(true)
+    await vi.advanceTimersByTimeAsync(950)
+    expect(presentation.getSnapshot()?.id).toBe(3)
+    presentation.finish(3)
+    await pending
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('continues when the renderer is absent, fails, or never completes', async () => {
     vi.useFakeTimers()
     const presentation = new RollPresentation()

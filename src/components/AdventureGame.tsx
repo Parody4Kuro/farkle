@@ -66,14 +66,16 @@ export function AdventureGame({ initial, comfort, onComfort, onHome, onFinished,
   const selected = useMemo(() => game.rolledDice.filter((d) => d.selected), [game.rolledDice])
   const choice = useMemo(() => evaluateSelection(game), [game])
   const human = game.currentPlayer === 'human'
-  const line = run.stage !== 'playing' ? opponent.intro : game.phase === 'bust' ? opponent.bust
-    : run.flow === 'handoff' && !human ? opponent.bank : !human ? opponent.intro : '你的回合。我等着。'
+  const line = run.stage !== 'playing' ? opponent.intro : game.phase === 'bust' ? (human && opponent.id === 'mara' ? '可惜了，刚才那把本可以收下的。' : opponent.bust)
+    : run.flow === 'handoff' && !human ? opponent.bank : !human ? opponent.intro
+      : opponent.id === 'mara' ? (game.diceToRoll === 1 ? '只剩一颗了。你还敢押？' : game.turnScore ? '账上这笔，你要留还是要赌？' : '请吧，先听听骰子的声音。')
+      : '你的回合。我等着。'
   const finished = run.stage === 'won' || run.stage === 'lost'
   useEffect(() => { if (finished) onFinished(run) }, [finished, run, onFinished])
   useEffect(() => { stageHeading.current?.focus() }, [run.stage, run.table])
   const sceneGame = run.stage === 'seat' ? { ...game, phase: 'ready' as const, currentPlayer: 'human' as const, rolledDice: [], lockedDice: [],
     diceToRoll: 6, config: { ...game.config, dieLoadout: run.loadout, modifierIds: run.modifiers } } : game
-  return <main className={`night-shell ${comfort.largeText ? 'large-text' : ''} stage-${run.stage} ${paused ? 'game-paused' : ''}`} data-flow={run.flow} data-paused={paused}>
+  return <main className={`night-shell ${comfort.largeText ? 'large-text' : ''} stage-${run.stage} ${paused ? 'game-paused' : ''}`} data-seat={opponent.id} data-flow={run.flow} data-paused={paused}>
     <header className="night-header">
       <button className="night-brand" onClick={leave} aria-label="保存并返回酒馆"><span aria-hidden="true">♜</span><span>TAVERN BONES<small>歪皇冠 · 酒馆之夜</small></span></button>
       <nav className="night-progress" aria-label="今晚的路线">{OPPONENTS.map((o, i) => <span key={o.id} className={i === run.table ? 'current' : i < run.table ? 'passed' : ''} aria-current={i === run.table ? 'step' : undefined}><b>{['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][i]}</b>{o.seat}</span>)}</nav>

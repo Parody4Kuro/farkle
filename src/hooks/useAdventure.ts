@@ -80,8 +80,8 @@ export function useAdventure({ initial, presentRoll, presentation, comfort, audi
 
   useEffect(() => {
     const riskingScore = run.stage === 'playing' && !['handoff', 'bust', 'charm', 'done'].includes(run.flow) && run.game.turnScore > 0
-    audio.setAmbience?.(comfort.environment, comfort.music, riskingScore ? Math.min(4, run.game.rollStreak) : 0)
-  }, [audio, comfort.environment, comfort.music, run.stage, run.flow, run.game.rollStreak, run.game.turnScore])
+    audio.setAmbience?.(comfort.environment, comfort.music, riskingScore ? Math.min(4, run.game.rollStreak) : 0, run.table === 0)
+  }, [audio, comfort.environment, comfort.music, run.table, run.stage, run.flow, run.game.rollStreak, run.game.turnScore])
 
   useEffect(() => {
     const activeRun = ++runId.current
@@ -92,7 +92,7 @@ export function useAdventure({ initial, presentRoll, presentation, comfort, audi
       const present = () => presentSafely(playback, presentRoll, {
         id: run.revision, dice: run.pendingDice, player: run.game.currentPlayer, fast: fast.current,
         onStart: presentation ? () => { if (engaged.current && !playback.paused) audio.play('roll') } : undefined,
-        onImpact: (strength) => { if (!controller.signal.aborted && !playback.paused) audio.playImpact?.(strength) },
+        onImpact: (strength, pan, bone) => { if (!controller.signal.aborted && !playback.paused) audio.playImpact?.(strength, pan, bone) },
       }, controller.signal).then(() => {
         playback.whenRunning(() => {
           if (controller.signal.aborted || activeRun !== runId.current) return

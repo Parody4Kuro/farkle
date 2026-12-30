@@ -26,8 +26,8 @@
     },
     {
       "file": "public/art/characters/mara.glb",
-      "bytes": 11168212,
-      "sha256": "f45e5af8435d3b2993989a62e8b40ae1be2647ec66edba8f3d6c3723935b7000"
+      "bytes": 14355400,
+      "sha256": "329c19b13a259c9896d3eb20004a800fd91c39d1dabda723e4f176072ac8e948"
     },
     {
       "file": "public/art/characters/osric.glb",
@@ -51,8 +51,8 @@
     },
     {
       "file": "artifacts/art-source/mara.blend",
-      "bytes": 5324084,
-      "sha256": "08190d9cee9328a826ac207dc718b8c7ea84eaee0e65e8387f71595059dbdf65"
+      "bytes": 12249190,
+      "sha256": "22e6dbedf4766d5701688131882505a216281d195278b15b4d5c09a9b17b6a3e"
     },
     {
       "file": "artifacts/art-source/osric.blend",

@@ -81,9 +81,11 @@ export function simulate(count: number, seed: number, player: PlayerId = 'human'
     for (let frame = 1; frame <= 360; frame++) {
       for (let i = 1; i < bodies.length; i++) if (!bodies[i].isEnabled() && frame / 120 >= releases[i]) bodies[i].setEnabled(true)
       world.step(events)
-      events.drainCollisionEvents((_a, _b, started) => {
+      events.drainCollisionEvents((a, b, started) => {
         if (started && frame / 120 - (impacts.at(-1)?.time ?? -1) > 0.06) {
-          impacts.push({ time: frame / 120, strength: Math.max(0.2, 1 - frame / 400) })
+          const left = world.getCollider(a).parent(), right = world.getCollider(b).parent()
+          const x = ((left?.translation().x ?? 0) + (right?.translation().x ?? 0)) / (left && right ? 2 : 1)
+          impacts.push({ pan: Math.max(-1, Math.min(1, x / ARENA_X)), bone: !!left && !!right, time: frame / 120, strength: Math.max(0.2, 1 - frame / 400) })
         }
       })
       // Record at 60 Hz; playback interpolates independently of render frequency.

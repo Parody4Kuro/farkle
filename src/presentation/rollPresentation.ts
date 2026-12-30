@@ -10,7 +10,7 @@ export interface RollRequest {
   player: PlayerId
   fast?: boolean
   onStart?: () => void
-  onImpact: (strength: number) => void
+  onImpact: (strength: number, pan?: number, bone?: boolean) => void
 }
 
 export type PresentRoll = (request: RollRequest, signal: AbortSignal) => Promise<void>
@@ -76,7 +76,13 @@ export class RollPresentation {
     this.complete()
     if (signal.aborted) return Promise.resolve()
     return new Promise<void>((resolve) => {
-      const cancelTimeout = this.playback.schedule(() => this.finish(request.id), this.ready ? 5500 : 650)
+      // A restored roll can precede lazy WebGL mounting. Once the renderer
+      // has joined, let it finish within the original 5.5s active budget.
+      const expire = () => this.finish(request.id)
+      let cancelTimeout = this.ready ? this.playback.schedule(expire, 5500) : this.playback.schedule(() => {
+        if (this.ready) cancelTimeout = this.playback.schedule(expire, 5500 - 650)
+        else expire()
+      }, 650)
       const onAbort = () => this.complete(request.id)
       this.resolve = () => {
         cancelTimeout()

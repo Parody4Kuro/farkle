@@ -54,6 +54,7 @@ describe('physical trajectories', () => {
     const b = simulate(7, 70069)
     expect(a).toBeDefined()
     expect(a).toEqual(b)
+    expect(a!.impacts.every(hit => Math.abs(hit.pan!) <= 1 && typeof hit.bone === "boolean")).toBe(true)
     expect(validLanding(a!.frames.at(-1)!)).toBe(true)
   })
 
